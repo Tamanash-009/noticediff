@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <!-- Rounded archival ivory tile -->
+  <rect width="512" height="512" rx="108" fill="#FAF8F3" />
+  <rect x="6" y="6" width="500" height="500" rx="102" fill="none" stroke="#E4DFD4" stroke-width="12" />
+
+  <!-- Back notice sheet (Notice A - offset bottom-left, warm stone paper) -->
+  <path
+    d="M116 146C116 128.327 130.327 114 148 114H314C331.673 114 346 128.327 346 146V400C346 417.673 331.673 432 314 432H148C130.327 432 116 417.673 116 400V146Z"
+    fill="#E8E3D8"
+    stroke="#111C35"
+    stroke-width="20"
+    stroke-linejoin="round"
+  />
+
+  <!-- Front notice sheet (Notice B - offset top-right, crisp white with folded corner) -->
+  <path
+    d="M168 106C168 88.3269 182.327 74 200 74H336L400 138V360C400 377.673 385.673 392 368 392H200C182.327 392 168 377.673 168 360V106Z"
+    fill="#FFFFFF"
+    stroke="#111C35"
+    stroke-width="20"
+    stroke-linejoin="round"
+  />
+  <!-- Dog-ear corner fold -->
+  <path
+    d="M336 74V118C336 129.046 344.954 138 356 138H400"
+    fill="#ECEFFA"
+    stroke="#111C35"
+    stroke-width="18"
+    stroke-linejoin="round"
+  />
+
+  <!-- Notice title bar -->
+  <line x1="208" y1="156" x2="314" y2="156" stroke="#111C35" stroke-width="20" stroke-linecap="round" />
+  <!-- Secondary neutral row -->
+  <line x1="208" y1="206" x2="348" y2="206" stroke="#9AA3B5" stroke-width="16" stroke-linecap="round" />
+
+  <!-- Highlighted changed line band with crisp indigo bar -->
+  <rect x="196" y="238" width="176" height="58" rx="14" fill="#ECEFFA" stroke="#3344A0" stroke-width="10" />
+  <line x1="218" y1="267" x2="314" y2="267" stroke="#3344A0" stroke-width="20" stroke-linecap="round" />
+  <!-- Directional change arrow motif inside the changed row -->
+  <path
+    d="M330 253L348 267L330 281"
+    stroke="#3344A0"
+    stroke-width="14"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+
+  <!-- Lower preserved line -->
+  <line x1="208" y1="336" x2="294" y2="336" stroke="#647082" stroke-width="16" stroke-linecap="round" />
+
+  <!-- Verified emerald check badge at bottom-right corner -->
+  <circle cx="384" cy="378" r="68" fill="#176444" stroke="#FAF8F3" stroke-width="18" />
+  <path
+    d="M352 379L374 401L418 355"
+    stroke="#FFFFFF"
+    stroke-width="20"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>

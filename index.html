@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NoticeDiff — Reconcile University Notices Locally</title>
+    <meta
+      name="description"
+      content="Compare older and newer university notices, timetables, exam schedules, and circulars locally in your browser with page provenance and explicit correction detection."
+    />
+    <meta property="og:title" content="NoticeDiff — Reconcile University Notices Locally" />
+    <meta
+      property="og:description"
+      content="Compare older and newer university notices, timetables, exam schedules, and circulars locally in your browser with page provenance and explicit correction detection."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="theme-color" content="#FAF8F3" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="NoticeDiff" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <style>
+      /* Inline non-JS-dependent cold-launch startup splash (zero external requests) */
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #faf8f3;
+        color: #111c35;
+      }
+
+      #nd-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: #faf8f3;
+        color: #111c35;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+        opacity: 1;
+        transition: opacity 280ms cubic-bezier(0.16, 1, 0.3, 1);
+        /* Fail-safe: even if JS fails to boot, fade away automatically after 3.5s */
+        animation: nd-splash-failsafe 320ms ease 3.5s forwards;
+      }
+
+      #nd-splash.nd-splash-exit {
+        opacity: 0;
+        pointer-events: none;
+        animation: none;
+      }
+
+      #nd-splash .nd-splash-mark {
+        width: 72px;
+        height: 72px;
+        transform: translateY(0);
+        animation: nd-splash-float 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+      }
+
+      #nd-splash .nd-splash-wordmark {
+        margin: 18px 0 0;
+        font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+        font-size: 28px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        color: #111c35;
+      }
+
+      #nd-splash .nd-splash-sub {
+        margin: 6px 0 0;
+        font-size: 13px;
+        color: #546072;
+      }
+
+      #nd-splash .nd-splash-track {
+        margin-top: 22px;
+        width: 112px;
+        height: 2px;
+        border-radius: 2px;
+        background: #e4dfd4;
+        overflow: hidden;
+        position: relative;
+      }
+
+      #nd-splash .nd-splash-bar {
+        position: absolute;
+        inset: 0;
+        width: 44%;
+        border-radius: 2px;
+        background: #3344a0;
+        transform: translateX(-100%);
+        animation: nd-splash-slide 900ms cubic-bezier(0.4, 0, 0.2, 1) infinite;
+      }
+
+      @keyframes nd-splash-slide {
+        0% { transform: translateX(-110%); }
+        100% { transform: translateX(260%); }
+      }
+
+      @keyframes nd-splash-float {
+        from { opacity: 0; transform: translateY(8px) scale(0.96); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      @keyframes nd-splash-failsafe {
+        to { opacity: 0; visibility: hidden; pointer-events: none; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #nd-splash {
+          transition: opacity 80ms linear;
+          animation: nd-splash-failsafe 80ms linear 3.5s forwards;
+        }
+        #nd-splash .nd-splash-mark {
+          animation: none;
+        }
+        #nd-splash .nd-splash-bar {
+          width: 100%;
+          transform: none;
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Cold-launch brand splash displayed before React bundle hydrates -->
+    <div id="nd-splash" role="status" aria-live="polite" aria-label="Loading NoticeDiff">
+      <svg
+        class="nd-splash-mark"
+        viewBox="0 0 64 64"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-hidden="true"
+      >
+        <rect x="8" y="14" width="32" height="40" rx="4" fill="#E8E3D8" stroke="#111C35" stroke-width="3" stroke-linejoin="round" />
+        <path d="M19 10C19 7.79086 20.7909 6 23 6H42L52 16V46C52 48.2091 50.2091 50 48 50H23C20.7909 50 19 48.2091 19 46V10Z" fill="#FFFFFF" stroke="#111C35" stroke-width="3" stroke-linejoin="round" />
+        <path d="M42 6V13C42 14.6569 43.3431 16 45 16H52" fill="#ECEFFA" stroke="#111C35" stroke-width="2.6" stroke-linejoin="round" />
+        <line x1="25" y1="18" x2="39" y2="18" stroke="#111C35" stroke-width="3" stroke-linecap="round" />
+        <line x1="25" y1="25" x2="45" y2="25" stroke="#9AA3B5" stroke-width="2.4" stroke-linecap="round" />
+        <rect x="23.5" y="30" width="24" height="9" rx="2.5" fill="#ECEFFA" stroke="#3344A0" stroke-width="1.8" />
+        <line x1="27" y1="34.5" x2="39" y2="34.5" stroke="#3344A0" stroke-width="2.8" stroke-linecap="round" />
+        <path d="M41.5 32.3L44.2 34.5L41.5 36.7" stroke="#3344A0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+        <line x1="25" y1="43.5" x2="36" y2="43.5" stroke="#647082" stroke-width="2.4" stroke-linecap="round" />
+        <circle cx="49" cy="48" r="10.5" fill="#176444" stroke="#FAF8F3" stroke-width="3" />
+        <path d="M44.2 48.2L47.5 51.5L54 44.8" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+      <p class="nd-splash-wordmark">NoticeDiff</p>
+      <p class="nd-splash-sub">Local notice reconciliation</p>
+      <div class="nd-splash-track" aria-hidden="true">
+        <div class="nd-splash-bar"></div>
+      </div>
+    </div>
+
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

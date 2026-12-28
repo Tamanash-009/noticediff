@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+@theme {
+  /* Zero external asset dependency: refined local editorial serif, crisp UI sans, tabular mono */
+  --font-serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Monaco, Consolas, monospace;
+
+  --color-ivory: #faf8f3;
+  --color-paper: #ffffff;
+  --color-stone-warm: #f2efe8;
+  --color-rule: #e4dfd4;
+  --color-rule-strong: #cfc8ba;
+  --color-ink: #111c35;
+  --color-ink-muted: #465368;
+  --color-ink-soft: #5c687c;
+  --color-indigo-accent: #3344a0;
+  --color-indigo-hover: #263585;
+  --color-indigo-tint: #eceffa;
+  --color-crimson: #9a2626;
+  --color-crimson-tint: #fcf2f2;
+  --color-crimson-border: #e7c6c6;
+  --color-emerald-ink: #176444;
+  --color-emerald-tint: #edf6f1;
+  --color-emerald-border: #bddbc9;
+  --color-ochre: #87560c;
+  --color-ochre-tint: #fbf5ea;
+  --color-ochre-border: #e6d0a7;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    width: 100%;
+    max-width: 100%;
+    background-color: var(--color-ivory);
+    color: var(--color-ink);
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-indigo-accent);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes nd-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nd-reveal {
+  animation: nd-fade-in 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .nd-reveal {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111c35 !important;
+  }
+
+  .no-print,
+  #nd-splash {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-expand {
+    display: block !important;
+  }
+
+  .print-break-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
