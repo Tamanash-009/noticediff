@@ -8,11 +8,33 @@
 
 **Local-first · PDF + TXT · Responsive PWA · No API keys**
 
+[**Launch NoticeDiff →**](https://noticediff.vercel.app/) · [How it works](https://noticediff.vercel.app/#how-it-works) · [Try a comparison](https://noticediff.vercel.app/#compare)
+
 **NoticeDiff** is a local-first web application by **Tamanash Chakraborty** for reconciling two versions of a university notice, timetable, exam schedule, or circular.
 
 Instead of running a generic text diff or sending documents to a cloud chatbot, NoticeDiff runs a deterministic parsing and reconciliation engine entirely in your browser. It distinguishes source-stated corrections (such as *"moves to Lab B; all other details unchanged"*) from ordinary additions/removals, preserves unmentioned rows, cites exact Notice A and Notice B excerpts with page numbers, and flags ambiguous matches as **Needs review** rather than guessing.
 
 ---
+
+## Product preview
+
+![NoticeDiff desktop landing page, captured from the actual built app](docs/preview-desktop.jpg)
+
+<details>
+<summary>Comparison workspace and source-cited evidence</summary>
+
+![NoticeDiff comparison workspace showing a room correction, preserved rows and source excerpts](docs/preview-comparison.jpg)
+
+</details>
+
+<details>
+<summary>Mobile layout</summary>
+
+<img src="docs/preview-mobile.jpg" width="390" alt="NoticeDiff mobile landing page" />
+
+</details>
+
+The previews use fictional campus notices, not personal documents.
 
 ## At a glance
 
@@ -58,11 +80,11 @@ Notice contents never leave the browser. The app uses React, TypeScript, Vite, T
 ## Getting Started
 
 ```bash
-npm install
+bun install --frozen-lockfile
 npm run dev
 ```
 
-The development server runs at `http://localhost:3000`.
+Use Bun for dependency installation to preserve the committed lockfile. Node.js 22+ is recommended for scripts. The development server runs at `http://localhost:3000`.
 
 ### Available scripts
 
@@ -79,6 +101,22 @@ The development server runs at `http://localhost:3000`.
 ```bash
 npm test
 ```
+
+**Release checks**
+
+| Check | Result |
+| --- | --- |
+| Automated regression tests | 11/11 passing |
+| TypeScript check and Vite production build | Passed |
+| Public Vercel correction demo and actual CSV export | Passed (4 rows, 11 columns) |
+| Two real, synthetic 2-page PDF files | Correctly detected a time revision on page 2 |
+| Responsive viewport widths | 360, 375, 390, 768 px, no horizontal page overflow |
+| Mobile menu | Passed |
+| Cold offline browser reload and sample | Passed |
+| First-use PDF extraction after fresh cached-shell offline reload | Passed |
+| Physical device PWA installation | Not independently tested |
+
+Browser-level PDF/offline checks ran against the local production build; live demo and CSV were independently tested on the Vercel domain.
 
 The test suite uses Node's built-in test runner with `tsx` (11 test cases) and covers:
 - Abbreviated correction (`Lab A → Lab B` room-only change, `Python Lab` and `Friday 10:00` unchanged, unmentioned rows preserved, `Group 3` not stated)
@@ -104,7 +142,7 @@ The test suite uses Node's built-in test runner with `tsx` (11 test cases) and c
 - **Scale safeguards**: Uploads are capped at 2 MB (`.txt`) and 10 MB (`.pdf`), PDF extraction stops with a warning past 250,000 characters, and reconciliation caps at 400 clauses per notice with an explicit warning.
 - **Scanned PDFs**: NoticeDiff does not perform OCR. Image-only PDFs display a warning prompting manual paste.
 - **Complex multi-column tables**: Dense PDF tables with merged cells may extract lines out of column order. Always verify flagged or critical items against the original circular.
-- **Unverified environments**: Physical-device installation and offline relaunch have not yet been independently verified; responsive layouts (`min-w-0`, wrapping tabs, mobile stacked field-diff cards, `gap-px` summary grid, `overflow-x: clip`) were audited structurally across 360px/375px/390px/768px breakpoints and should also be visually checked in your target browser.
+- **Unverified environments**: Physical-device installation and offline relaunch have not yet been independently verified. Browser-level offline reload and first-use PDF extraction passed against the production build. Responsive layouts (`min-w-0`, wrapping tabs, mobile stacked field-diff cards, `gap-px` summary grid, `overflow-x: clip`) were audited structurally across 360px/375px/390px/768px breakpoints and should also be visually checked in your target browser.
 
 ---
 
@@ -116,7 +154,7 @@ NoticeDiff builds as a pure static site with zero server runtime dependencies:
 npm run build
 ```
 
-Deploy the resulting `dist/` directory to any static host such as Vercel or GitHub Pages (Build Command: `npm run build`, Output Directory: `dist`, no environment variables required). HTTPS is required for service workers and PWA install prompts.
+Deploy the resulting `dist/` directory to a static host at its root URL, such as Vercel (Build Command: `npm run build`, Output Directory: `dist`, no environment variables required). HTTPS is required for service workers and PWA install prompts.
 
 ---
 
