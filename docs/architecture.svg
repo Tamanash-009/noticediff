@@ -1,0 +1,86 @@
+<svg role="img" aria-label="NoticeDiff architecture" width="452pt" height="471pt"
+ viewBox="0.00 0.00 452.40 471.40" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(25.2 446.2)">
+<title>architecture</title>
+<polygon fill="#f7f8fa" stroke="transparent" points="-25.2,25.2 -25.2,-446.2 427.2,-446.2 427.2,25.2 -25.2,25.2"/>
+<text text-anchor="middle" x="141" y="-400.2" font-family="DejaVu Sans" font-size="21.00" fill="#1c2532">NoticeDiff &#160;/ &#160;Architecture</text>
+<!-- A&#45;&gt;B -->
+<g id="edge1" class="edge">
+<title>A&#45;&gt;B</title>
+<path fill="none" stroke="#365f91" stroke-width="1.65" d="M112,-343.72C112,-335.13 112,-325.19 112,-316"/>
+<polygon fill="#365f91" stroke="#365f91" stroke-width="1.65" points="114.73,-315.96 112,-308.16 109.27,-315.96 114.73,-315.96"/>
+</g>
+<!-- B&#45;&gt;C -->
+<g id="edge2" class="edge">
+<title>B&#45;&gt;C</title>
+<path fill="none" stroke="#365f91" stroke-width="1.65" d="M112,-261.72C112,-253.36 112,-243.62 112,-234.29"/>
+<polygon fill="#365f91" stroke="#365f91" stroke-width="1.65" points="114.73,-234.04 112,-226.24 109.27,-234.04 114.73,-234.04"/>
+</g>
+<!-- C&#45;&gt;D -->
+<g id="edge3" class="edge">
+<title>C&#45;&gt;D</title>
+<path fill="none" stroke="#365f91" stroke-width="1.65" d="M112,-166.84C112,-158.09 112,-148.34 112,-139.14"/>
+<polygon fill="#365f91" stroke="#365f91" stroke-width="1.65" points="114.73,-139.03 112,-131.23 109.27,-139.03 114.73,-139.03"/>
+</g>
+<!-- D&#45;&gt;E -->
+<g id="edge4" class="edge">
+<title>D&#45;&gt;E</title>
+<path fill="none" stroke="#365f91" stroke-width="1.65" d="M112,-72C112,-62.95 112,-53.02 112,-44.22"/>
+<polygon fill="#365f91" stroke="#365f91" stroke-width="1.65" points="114.73,-44 112,-36.2 109.27,-44 114.73,-44"/>
+</g>
+<!-- F&#45;&gt;G -->
+<g id="edge5" class="edge">
+<title>F&#45;&gt;G</title>
+<path fill="none" stroke="#365f91" stroke-width="1.65" d="M328,-348.64C328,-337.66 328,-323.29 328,-311.09"/>
+<polygon fill="#365f91" stroke="#365f91" stroke-width="1.65" points="330.73,-310.85 328,-303.05 325.27,-310.85 330.73,-310.85"/>
+</g>
+<!-- A -->
+<g id="node1" class="node">
+<title>A</title>
+<path fill="#ffffff" stroke="#b8c6d1" stroke-width="1.35" d="M185,-390C185,-390 39,-390 39,-390 33,-390 27,-384 27,-378 27,-378 27,-356 27,-356 27,-350 33,-344 39,-344 39,-344 185,-344 185,-344 191,-344 197,-350 197,-356 197,-356 197,-378 197,-378 197,-384 191,-390 185,-390"/>
+<text text-anchor="middle" x="112" y="-370.4" font-family="DejaVu Sans" font-size="12.00" fill="#1c2532">Notice A / Notice B</text>
+<text text-anchor="middle" x="112" y="-357.4" font-family="DejaVu Sans" font-size="12.00" fill="#1c2532">PDF, TXT or pasted text</text>
+</g>
+<!-- B -->
+<g id="node2" class="node">
+<title>B</title>
+<path fill="#ffffff" stroke="#b8c6d1" stroke-width="1.35" d="M212,-308C212,-308 12,-308 12,-308 6,-308 0,-302 0,-296 0,-296 0,-274 0,-274 0,-268 6,-262 12,-262 12,-262 212,-262 212,-262 218,-262 224,-268 224,-274 224,-274 224,-296 224,-296 224,-302 218,-308 212,-308"/>
+<text text-anchor="middle" x="112" y="-288.4" font-family="DejaVu Sans" font-size="12.00" fill="#1c2532">Local extraction</text>
+<text text-anchor="middle" x="112" y="-275.4" font-family="DejaVu Sans" font-size="12.00" fill="#1c2532">PDF.js worker + page references</text>
+</g>
+<!-- C -->
+<g id="node3" class="node">
+<title>C</title>
+<path fill="#ffffff" stroke="#b8c6d1" stroke-width="1.35" d="M195.5,-226C195.5,-226 28.5,-226 28.5,-226 22.5,-226 16.5,-220 16.5,-214 16.5,-214 16.5,-179 16.5,-179 16.5,-173 22.5,-167 28.5,-167 28.5,-167 195.5,-167 195.5,-167 201.5,-167 207.5,-173 207.5,-179 207.5,-179 207.5,-214 207.5,-214 207.5,-220 201.5,-226 195.5,-226"/>
+<text text-anchor="middle" x="112" y="-206.4" font-family="DejaVu Sans" font-size="12.00" fill="#1c2532">Deterministic reconciliation</text>
+<text text-anchor="middle" x="112" y="-193.4" font-family="DejaVu Sans" font-size="12.00" fill="#1c2532">field matching + correction</text>
+<text text-anchor="middle" x="112" y="-180.4" font-family="DejaVu Sans" font-size="12.00" fill="#1c2532">rules</text>
+</g>
+<!-- D -->
+<g id="node4" class="node">
+<title>D</title>
+<path fill="#ffffff" stroke="#b8c6d1" stroke-width="1.35" d="M195.5,-131C195.5,-131 28.5,-131 28.5,-131 22.5,-131 16.5,-125 16.5,-119 16.5,-119 16.5,-84 16.5,-84 16.5,-78 22.5,-72 28.5,-72 28.5,-72 195.5,-72 195.5,-72 201.5,-72 207.5,-78 207.5,-84 207.5,-84 207.5,-119 207.5,-119 207.5,-125 201.5,-131 195.5,-131"/>
+<text text-anchor="middle" x="112" y="-111.4" font-family="DejaVu Sans" font-size="12.00" fill="#1c2532">Evidence&#45;backed results</text>
+<text text-anchor="middle" x="112" y="-98.4" font-family="DejaVu Sans" font-size="12.00" fill="#1c2532">changed, preserved, needs</text>
+<text text-anchor="middle" x="112" y="-85.4" font-family="DejaVu Sans" font-size="12.00" fill="#1c2532">review</text>
+</g>
+<!-- E -->
+<g id="node5" class="node">
+<title>E</title>
+<path fill="#ffffff" stroke="#b8c6d1" stroke-width="1.35" d="M163,-36C163,-36 61,-36 61,-36 55,-36 49,-30 49,-24 49,-24 49,-12 49,-12 49,-6 55,0 61,0 61,0 163,0 163,0 169,0 175,-6 175,-12 175,-12 175,-24 175,-24 175,-30 169,-36 163,-36"/>
+<text text-anchor="middle" x="112" y="-14.9" font-family="DejaVu Sans" font-size="12.00" fill="#1c2532">TXT / CSV / print</text>
+</g>
+<!-- F -->
+<g id="node6" class="node">
+<title>F</title>
+<path fill="#e8f0f2" stroke="#365f91" stroke-width="1.35" d="M390,-385C390,-385 266,-385 266,-385 260,-385 254,-379 254,-373 254,-373 254,-361 254,-361 254,-355 260,-349 266,-349 266,-349 390,-349 390,-349 396,-349 402,-355 402,-361 402,-361 402,-373 402,-373 402,-379 396,-385 390,-385"/>
+<text text-anchor="middle" x="328" y="-363.9" font-family="DejaVu Sans" font-size="12.00" fill="#1c2532">PWA service worker</text>
+</g>
+<!-- G -->
+<g id="node7" class="node">
+<title>G</title>
+<path fill="#ffffff" stroke="#b8c6d1" stroke-width="1.35" d="M390,-303C390,-303 266,-303 266,-303 260,-303 254,-297 254,-291 254,-291 254,-279 254,-279 254,-273 260,-267 266,-267 266,-267 390,-267 390,-267 396,-267 402,-273 402,-279 402,-279 402,-291 402,-291 402,-297 396,-303 390,-303"/>
+<text text-anchor="middle" x="328" y="-281.9" font-family="DejaVu Sans" font-size="12.00" fill="#1c2532">Static app shell only</text>
+</g>
+</g>
+</svg>
