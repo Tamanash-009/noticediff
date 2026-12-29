@@ -55,6 +55,8 @@ A lookup for an unstated Group 3 returns **Not stated**, not an invented locatio
 
 ## Architecture
 
+![NoticeDiff architecture: local source extraction, deterministic reconciliation, evidenced results and export, plus separate offline app-shell cache](docs/architecture.svg)
+
 ```mermaid
 flowchart LR
     A["Notice A / Notice B<br/>PDF, TXT or pasted text"] --> B["Local extraction<br/>PDF.js worker + page references"]
