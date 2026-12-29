@@ -20,21 +20,25 @@ Instead of running a generic text diff or sending documents to a cloud chatbot, 
 
 ![NoticeDiff desktop landing page, captured from the actual built app](docs/preview-desktop.jpg)
 
-<details>
-<summary>Comparison workspace and source-cited evidence</summary>
-
 ![NoticeDiff comparison workspace showing a room correction, preserved rows and source excerpts](docs/preview-comparison.jpg)
-
-</details>
-
-<details>
-<summary>Mobile layout</summary>
 
 <img src="docs/preview-mobile.jpg" width="390" alt="NoticeDiff mobile landing page" />
 
-</details>
-
 The previews use fictional campus notices, not personal documents.
+
+## Who it helps
+
+| Audience | Practical benefit |
+| --- | --- |
+| Students | Spot changes to a lab room, examination date or submission deadline without rereading every line. |
+| Class representatives and campus organizers | Share a source-cited summary of revised instructions and retain the original evidence. |
+| Academic coordinators | Compare versions of notices and identify ambiguous entries that require a human check. |
+
+## Try a comparison
+
+1. Open [NoticeDiff](https://noticediff.vercel.app/#compare) and choose the sample or paste/upload two versions of a notice.
+2. Inspect changed and preserved fields, then check any **Needs review** items against the original excerpts.
+3. Export the summary as TXT or CSV, or print the report. Treat the original notice as authoritative.
 
 ## At a glance
 
