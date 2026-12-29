@@ -79,18 +79,18 @@ Notice contents never leave the browser. The app uses React, TypeScript, Vite, T
 - **Exports**: Copy plain-text summary, download `.txt`, download RFC-4180 `.csv` (with formula-injection neutralization), or print a clean formatted report.
 - **Original visual identity & cold-launch splash**: Crisp offset-sheet vector brand mark with folded corner, changed-line arrow motif, and verified check badge used across navigation, footer, inline HTML/CSS cold-launch splash (`#nd-splash`, fail-safe fade, reduced-motion aware), favicon, Apple touch icon, and PWA manifest icons.
 - **Zero external assets**: Uses refined local editorial serif, UI sans, and monospace stacks plus a locally bundled PDF.js worker — no external font CDNs, APIs, or telemetry.
-- **PWA install journey & offline status**: Visible **Install app** trigger in desktop navigation, mobile drawer, hero, and methodology page. Uses genuine `beforeinstallprompt` when supported and opens a platform-specific **Install NoticeDiff** dialog (Android Chrome/Edge, iPhone/iPad Safari, Desktop Chrome/Edge) otherwise, alongside honest service worker status reporting.
+- **PWA install journey & offline status**: Visible **Install app** trigger in desktop navigation, mobile drawer, hero, and methodology page. Opens a platform-specific **Install NoticeDiff** dialog (Android Chrome/Edge, iPhone/iPad Safari, Desktop Chrome/Edge) with an explicit native install action when available, alongside honest service worker status reporting.
 
 ---
 
 ## Getting Started
 
 ```bash
-bun install --frozen-lockfile
+npm ci
 npm run dev
 ```
 
-Use Bun for dependency installation to preserve the committed lockfile. Node.js 22+ is recommended for scripts. The development server runs at `http://localhost:3000`.
+Use npm and the committed package-lock.json for reproducible installs. Node.js 22+ is recommended for scripts. The older Bun lockfile is retained for historical reference; npm is the verified release path. The development server runs at `http://localhost:3000`.
 
 ### Available scripts
 
@@ -165,3 +165,11 @@ Deploy the resulting `dist/` directory to a static host at its root URL, such as
 ---
 
 Made by Tamanash Chakraborty.
+
+### Correctness and accessibility maintenance (29 December 2026)
+
+The app now invalidates a comparison immediately when either source is edited or replaced, including lookup and export actions; it matches complete entity terms rather than partial IDs, and evidence page references are aligned to actual source clauses. A segment that spans multiple newer-notice pages is not assigned a fabricated citation. The install guide opens reliably, result tabs support arrow/Home/End keys, file controls have accessible names, and the manifest no longer forces portrait orientation.
+
+Verified locally: clean npm install, strict TypeScript, production PWA build, 15 automated engine tests (including real binary PDF extraction), and 20 Chromium regression assertions including real TXT download, PDF/TXT input, desktop install guide, offline reload, 390px mobile layout, and CSP-enabled operation. Physical mobile installation and cross-browser behavior remain unverified.
+
+Optional browser regression: run the built app locally, install Python `playwright` and `reportlab` plus Chromium, then run `ND_URL=http://127.0.0.1:4173 python tests/browser.regression.py` (set `CHROMIUM_PATH` for an existing browser executable).

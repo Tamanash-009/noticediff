@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Check, Download, Monitor, Smartphone, WifiOff, X } from 'lucide-react';
 import { BrandMark } from './BrandMark';
 import type { SwStatus } from '../hooks/usePWAInstall';
@@ -50,6 +51,7 @@ export function InstallAppDialog({
   swStatus,
   onTriggerNativeInstall,
 }: InstallAppDialogProps) {
+  const dialogRef = useRef<HTMLDivElement>(null);
   const [tab, setTab] = useState<'android' | 'ios' | 'desktop'>(defaultTab);
   const [installFeedback, setInstallFeedback] = useState<string | null>(null);
 
@@ -67,6 +69,13 @@ export function InstallAppDialog({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
+  useEffect(() => {
+    if (!open) return;
+    const priorFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialogRef.current?.querySelector<HTMLElement>('button')?.focus();
+    return () => { priorFocus?.focus(); };
+  }, [open]);
+
   if (!open) return null;
 
   const swInfo = SW_STATUS_COPY[swStatus];
@@ -82,8 +91,9 @@ export function InstallAppDialog({
     }
   };
 
-  return (
+  return createPortal(
     <div
+      ref={dialogRef}
       className="no-print fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4 backdrop-blur-[1px]"
       role="dialog"
       aria-modal="true"
@@ -91,8 +101,16 @@ export function InstallAppDialog({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
+      onKeyDown={(e) => {
+        if (e.key !== 'Tab') return;
+        const controls = Array.from(dialogRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], [tabindex="0"]') ?? []);
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+      }}
     >
-      <div className="nd-reveal w-full max-w-md overflow-hidden rounded-xl border border-rule-strong bg-paper shadow-xl">
+      <div className="nd-reveal w-full max-w-md max-h-[calc(100dvh-2rem)] overflow-y-auto rounded-xl border border-rule-strong bg-paper shadow-xl">
         {/* Header */}
         <div className="flex items-start justify-between gap-4 border-b border-rule bg-ivory/70 px-5 py-4">
           <div className="flex items-center gap-3">
@@ -214,6 +232,7 @@ export function InstallAppDialog({
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

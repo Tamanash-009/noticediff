@@ -28,6 +28,16 @@ export function CompareView({ initialSampleId, onConsumeSample }: CompareViewPro
   const [validationError, setValidationError] = useState<string | null>(null);
   const [resetSignal, setResetSignal] = useState(0);
   const [lastRunStatus, setLastRunStatus] = useState<string | null>(null);
+  const [inputsChanged, setInputsChanged] = useState(false);
+
+  // A comparison is a snapshot of both inputs, including provenance. Never
+  // expose its lookup or export actions after either draft changes.
+  const invalidateComparison = () => {
+    if (result) setInputsChanged(true);
+    setResult(null);
+    setValidationError(null);
+    setLastRunStatus(null);
+  };
 
   const loadSample = (sampleId: string, autoCompare = true) => {
     const sample = SAMPLE_PAIRS.find((s) => s.id === sampleId);
@@ -53,6 +63,7 @@ export function CompareView({ initialSampleId, onConsumeSample }: CompareViewPro
     setNoticeB(draftB);
     setActiveSampleId(sample.id);
     setValidationError(null);
+    setInputsChanged(false);
 
     if (autoCompare) {
       const start = performance.now();
@@ -92,6 +103,8 @@ export function CompareView({ initialSampleId, onConsumeSample }: CompareViewPro
 
   const handleCompare = () => {
     setValidationError(null);
+    setResult(null);
+    setLastRunStatus(null);
 
     if (!noticeA.text.trim() && !noticeB.text.trim()) {
       setValidationError('Add both Notice A (older) and Notice B (newer) before comparing.');
@@ -126,6 +139,7 @@ export function CompareView({ initialSampleId, onConsumeSample }: CompareViewPro
     const elapsedMs = Math.max(1, Math.round(performance.now() - start));
 
     setResult(comparison);
+    setInputsChanged(false);
     setLastRunStatus(
       `Reconciled ${comparison.clausesA.length} Notice A and ${comparison.clausesB.length} Notice B clause(s) locally in ${elapsedMs} ms.`
     );
@@ -141,6 +155,7 @@ export function CompareView({ initialSampleId, onConsumeSample }: CompareViewPro
     setResult(null);
     setValidationError(null);
     setLastRunStatus(null);
+    setInputsChanged(false);
   };
 
   const handleResetAll = () => {
@@ -151,6 +166,7 @@ export function CompareView({ initialSampleId, onConsumeSample }: CompareViewPro
     setResult(null);
     setValidationError(null);
     setLastRunStatus(null);
+    setInputsChanged(false);
   };
 
   const activeSample = SAMPLE_PAIRS.find((s) => s.id === activeSampleId);
@@ -207,12 +223,12 @@ export function CompareView({ initialSampleId, onConsumeSample }: CompareViewPro
           onChange={(next) => {
             setNoticeA(next);
             setActiveSampleId(null);
-            setValidationError(null);
+            invalidateComparison();
           }}
           onClear={() => {
             setNoticeA(EMPTY_DRAFT('A'));
             setActiveSampleId(null);
-            setResult(null);
+            invalidateComparison();
           }}
         />
 
@@ -225,12 +241,12 @@ export function CompareView({ initialSampleId, onConsumeSample }: CompareViewPro
           onChange={(next) => {
             setNoticeB(next);
             setActiveSampleId(null);
-            setValidationError(null);
+            invalidateComparison();
           }}
           onClear={() => {
             setNoticeB(EMPTY_DRAFT('B'));
             setActiveSampleId(null);
-            setResult(null);
+            invalidateComparison();
           }}
         />
       </div>
@@ -291,7 +307,7 @@ export function CompareView({ initialSampleId, onConsumeSample }: CompareViewPro
       {/* Empty results guidance before first run */}
       {!result && (
         <div className="no-print mt-10 rounded-lg border border-rule border-dashed bg-paper/70 px-6 py-10 text-center">
-          <p className="text-base font-medium text-ink">Ready to reconcile</p>
+          <p className="text-base font-medium text-ink" role="status">{inputsChanged ? 'Inputs changed. Compare notices again to see current results.' : 'Ready to reconcile'}</p>
           <p className="mt-1.5 text-sm text-ink-muted">
             Paste text or upload TXT/PDF files into both panels above, then click <strong>Compare notices</strong> — or select a fictional sample above to see structured evidence immediately.
           </p>

@@ -61,6 +61,8 @@ export function NoticeInputCard({
   useEffect(() => {
     if (resetSignal > 0) {
       abortRef.current?.abort();
+      abortRef.current = null;
+      if (inputRef.current) inputRef.current.value = '';
       setIsProcessing(false);
       setProgress(null);
       setErrorMsg(null);
@@ -85,10 +87,11 @@ export function NoticeInputCard({
     try {
       const result = await extractNoticeFile(
         file,
-        (prog) => setProgress(prog),
+        (prog) => { if (abortRef.current === controller) setProgress(prog); },
         controller.signal
       );
 
+      if (abortRef.current !== controller || controller.signal.aborted) return;
       onChange({
         text: result.text,
         pages: result.pages,
@@ -98,6 +101,7 @@ export function NoticeInputCard({
         warning: result.warning,
       });
     } catch (err) {
+      if (abortRef.current !== controller) return;
       if (err instanceof ExtractionError) {
         if (err.code === 'ABORTED') {
           setErrorMsg('Upload canceled. Your previous text was kept.');
@@ -111,11 +115,11 @@ export function NoticeInputCard({
         setErrorCode('UNKNOWN');
       }
     } finally {
-      setIsProcessing(false);
-      setProgress(null);
-      abortRef.current = null;
-      if (inputRef.current) {
-        inputRef.current.value = '';
+      if (abortRef.current === controller) {
+        setIsProcessing(false);
+        setProgress(null);
+        abortRef.current = null;
+        if (inputRef.current) inputRef.current.value = '';
       }
     }
   };
@@ -143,6 +147,14 @@ export function NoticeInputCard({
 
   const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const value = e.target.value;
+    // Manual edits take priority over an asynchronous file extraction.
+    if (abortRef.current) {
+      abortRef.current.abort();
+      abortRef.current = null;
+      setIsProcessing(false);
+      setProgress(null);
+      if (inputRef.current) inputRef.current.value = '';
+    }
     // Detect explicit [Page N] markers or form feeds to reflect accurate page count
     let pageCount = value.trim() ? 1 : 0;
     if (value.includes('\f')) {
@@ -167,6 +179,10 @@ export function NoticeInputCard({
 
   const handleRemoveFile = () => {
     abortRef.current?.abort();
+    abortRef.current = null;
+    setIsProcessing(false);
+    setProgress(null);
+    if (inputRef.current) inputRef.current.value = '';
     setErrorMsg(null);
     setErrorCode(null);
     onClear();
@@ -225,6 +241,7 @@ export function NoticeInputCard({
           <input
             ref={inputRef}
             id={fileInputId}
+            aria-label={`Upload file for Notice ${side}`}
             type="file"
             accept=".txt,.md,.text,.pdf,text/plain,application/pdf"
             onChange={handleFileChange}
@@ -245,7 +262,7 @@ export function NoticeInputCard({
             ) : (
               <>
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                Upload TXT / PDF
+                Upload TXT / MD / PDF
               </>
             )}
           </button>

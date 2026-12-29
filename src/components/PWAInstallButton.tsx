@@ -15,16 +15,9 @@ export function PWAInstallButton({
   const { isInstallable, isInstalled, platform, swStatus, install } = usePWAInstall();
   const [dialogOpen, setDialogOpen] = useState(false);
 
-  const handleClick = async () => {
-    if (isInstallable && !isInstalled) {
-      const outcome = await install();
-      if (outcome === 'unavailable') {
-        setDialogOpen(true);
-      } else {
-        onActionComplete?.();
-      }
-      return;
-    }
+  // Always open the instructions first, even when a native prompt exists.
+  // A blocked or consumed native prompt must never leave the control silent.
+  const handleClick = () => {
     setDialogOpen(true);
   };
 
@@ -35,7 +28,7 @@ export function PWAInstallButton({
   const dialog = (
     <InstallAppDialog
       open={dialogOpen}
-      onClose={() => setDialogOpen(false)}
+      onClose={() => { setDialogOpen(false); onActionComplete?.(); }}
       defaultTab={platform}
       isInstallable={isInstallable}
       isInstalled={isInstalled}

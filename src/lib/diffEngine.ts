@@ -1032,8 +1032,8 @@ export function compareNotices(noticeA: NoticeInput, noticeB: NoticeInput): Comp
     };
   }
 
-  const normalizedFullA = normalizeForComparison(clausesA.map((c) => c.rawText).join('\n'));
-  const normalizedFullB = normalizeForComparison(clausesB.map((c) => c.rawText).join('\n'));
+  const normalizedFullA = clausesA.map(c => c.normalizedText).filter(Boolean).join(' ');
+  const normalizedFullB = clausesB.map(c => c.normalizedText).filter(Boolean).join(' ');
 
   const preservationClausesB = clausesB.filter((c) => c.isPreservationCue);
   const preservationClauseText = preservationClausesB.map((c) => c.rawText).join('; ') || undefined;
@@ -1047,20 +1047,41 @@ export function compareNotices(noticeA: NoticeInput, noticeB: NoticeInput): Comp
     clausesA.some((c) => c.hasAnyField) || clausesB.some((c) => c.hasAnyField);
 
   // Case 1: Identical notices
-  if (normalizedFullA === normalizedFullB) {
-    const unchangedItems: DiffItem[] = clausesA.map((c, idx) => ({
-      id: `unchanged-${idx}`,
-      type: 'unchanged',
-      origin: 'chronological_diff',
-      category: inferCategory([], c, clausesB[idx]),
-      title: makeTitleFromClause(c, `Line ${idx + 1}`),
-      summary: 'Identical in Notice A and Notice B.',
-      rationale: 'Normalized text matches exactly between both versions.',
-      fieldDiffs: [],
-      evidenceA: buildEvidence(c, sourceA),
-      evidenceB: buildEvidence(clausesB[idx] ?? c, sourceB),
-      searchText: `${c.rawText} ${clausesB[idx]?.rawText ?? ''}`.toLowerCase(),
-    }));
+  if (normalizedFullA === normalizedFullB && warnings.length === 0) {
+    // Equal normalized text may have different clause and page boundaries.
+    // Align offsets in the normalized stream, not array indices. Only cite
+    // a real B clause if it contains the entire corresponding A text.
+    const spans = (clauses: NoticeClause[]) => {
+      let offset = 0;
+      return clauses.map((clause) => {
+        if (!clause.normalizedText) return { clause, start: offset, end: offset };
+        if (offset > 0) offset++;
+        const start = offset;
+        offset += clause.normalizedText.length;
+        return { clause, start, end: offset };
+      });
+    };
+    const spansB = spans(clausesB);
+    const unchangedItems: DiffItem[] = spans(clausesA).map(({ clause: c, start, end }, idx) => {
+      const matchingB = end > start
+        ? spansB.find((span) => span.start <= start && span.end >= end && span.clause.normalizedText.includes(c.normalizedText))?.clause
+        : undefined;
+      return {
+        id: `unchanged-${idx}`,
+        type: 'unchanged',
+        origin: 'chronological_diff',
+        category: inferCategory([], c, matchingB),
+        title: makeTitleFromClause(c, `Line ${idx + 1}`),
+        summary: 'Identical in Notice A and Notice B.',
+        rationale: matchingB
+          ? 'Normalized text matches exactly between both versions.'
+          : 'Normalized notice text matches, but clause boundaries differ; no single Notice B excerpt can be cited.',
+        fieldDiffs: [],
+        evidenceA: buildEvidence(c, sourceA),
+        evidenceB: matchingB ? buildEvidence(matchingB, sourceB) : undefined,
+        searchText: `${c.rawText} ${matchingB?.rawText ?? ''}`.toLowerCase(),
+      };
+    });
 
     return {
       mode: 'identical_notices',
@@ -1476,12 +1497,13 @@ export function lookupEntity(result: ComparisonResult, rawQuery: string): Entity
     };
   }
 
-  const qLower = query.toLowerCase();
-  const escaped = qLower.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const wordRegex = new RegExp(`\\b${escaped}\\b`, 'i');
-
-  const matchesClause = (c: NoticeClause) =>
-    wordRegex.test(c.rawText) || c.rawText.toLowerCase().includes(qLower);
+  // Match complete Unicode terms, allowing whitespace differences but not
+  // substring matches such as "Group 3" inside "Group 31" or "CS101A".
+  const escaped = query.split(/\s+/u)
+    .map((part) => part.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&'))
+    .join('\\s+');
+  const termRegex = new RegExp(`(?<![\\p{L}\\p{N}_])${escaped}(?![\\p{L}\\p{N}_])`, 'iu');
+  const matchesClause = (c: NoticeClause) => termRegex.test(c.rawText);
 
   const foundInA = result.clausesA
     .filter(matchesClause)
@@ -1492,10 +1514,8 @@ export function lookupEntity(result: ComparisonResult, rawQuery: string): Entity
     .map((c) => buildEvidence(c, result.noticeBName));
 
   const relatedDiffItems = result.items.filter(
-    (item) =>
-      item.searchText.includes(qLower) ||
-      wordRegex.test(item.title) ||
-      wordRegex.test(item.summary)
+    (item) => termRegex.test(item.searchText) ||
+      termRegex.test(item.title) || termRegex.test(item.summary)
   );
 
   if (foundInA.length === 0 && foundInB.length === 0) {

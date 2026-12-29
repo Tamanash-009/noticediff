@@ -26,6 +26,7 @@ import {
 import type { ChangeCategory, ComparisonResult, DiffItem } from '../lib/types';
 
 type FilterTab = 'all' | 'changes' | 'added' | 'removed' | 'needs_review' | 'kept';
+const FILTER_TABS: FilterTab[] = ['all', 'changes', 'added', 'removed', 'needs_review', 'kept'];
 
 interface ComparisonResultsProps {
   result: ComparisonResult;
@@ -840,8 +841,23 @@ export function ComparisonResults({
                 key={tab.id}
                 role="tab"
                 type="button"
+                id={`result-tab-${tab.id}`}
                 aria-selected={active}
+                aria-controls="result-panel"
+                tabIndex={active ? 0 : -1}
                 onClick={() => setFilterTab(tab.id)}
+                onKeyDown={(e) => {
+                  const current = FILTER_TABS.indexOf(tab.id);
+                  let next = current;
+                  if (e.key === 'ArrowRight') next = (current + 1) % FILTER_TABS.length;
+                  else if (e.key === 'ArrowLeft') next = (current + FILTER_TABS.length - 1) % FILTER_TABS.length;
+                  else if (e.key === 'Home') next = 0;
+                  else if (e.key === 'End') next = FILTER_TABS.length - 1;
+                  else return;
+                  e.preventDefault();
+                  setFilterTab(FILTER_TABS[next]);
+                  document.getElementById(`result-tab-${FILTER_TABS[next]}`)?.focus();
+                }}
                 className={`min-h-[38px] max-w-full rounded px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer tabular-nums ${
                   active
                     ? 'bg-paper text-ink shadow-xs'
@@ -892,8 +908,8 @@ export function ComparisonResults({
       </div>
 
       {/* Primary evidence cards */}
-      <div className="mt-6 space-y-4">
-        {result.mode === 'identical_notices' ? (
+      <div className="mt-6 space-y-4" id="result-panel" role="tabpanel" aria-labelledby={`result-tab-${filterTab}`} tabIndex={0}>
+        {result.mode === 'identical_notices' && filterTab !== 'kept' ? (
           <div className="rounded-lg border border-emerald-border bg-emerald-tint p-6 text-center">
             <Check className="mx-auto h-6 w-6 text-emerald-ink" aria-hidden="true" />
             <h3 className="mt-2 text-lg font-semibold text-ink">

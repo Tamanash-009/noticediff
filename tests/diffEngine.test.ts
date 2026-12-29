@@ -364,3 +364,48 @@ Assignment deadline 15 January.`,
     assert.match(txt, /not confirmed preserved/i);
   });
 });
+
+describe('Regression: exact lookup and page-specific evidence', () => {
+  it('does not match Group 3, CS101 or Room 20 as prefixes of longer entities', () => {
+    const text = 'Group 31 Physics Lab, Friday 10:00, Room 204, CS101A.';
+    const result = compareNotices({ text }, { text });
+    for (const query of ['Group 3', 'CS101', 'Room 20']) {
+      assert.equal(lookupEntity(result, query).status, 'not_stated');
+    }
+    assert.equal(lookupEntity(result, 'Group   31').status, 'found_both');
+    assert.equal(lookupEntity(result, 'CS101A').status, 'found_both');
+    assert.equal(lookupEntity(result, 'Room 204').status, 'found_both');
+  });
+
+  it('matches normalized identical text with different clause segmentation using real B pages', () => {
+    const result = compareNotices(
+      { text: '[Page 1]\nGroup 1 Lab Monday 10:00;\n[Page 2]\nRoom 204.' },
+      { text: 'Group 1 Lab Monday 10:00 Room 204.' }
+    );
+    assert.equal(result.mode, 'identical_notices');
+    assert.equal(result.noticeAPageCount, 2);
+    assert.equal(result.noticeBPageCount, 1);
+    assert.equal(result.items.length, 2);
+    assert.ok(result.items.every(i => i.evidenceB?.side === 'B' && i.evidenceB.pageNumber === 1));
+    assert.equal(result.items[1].evidenceA?.pageNumber, 2);
+    assert.match(result.items[1].evidenceB?.text ?? '', /Room 204/);
+    assert.doesNotMatch(formatSummaryAsText(result), /Notice B \(p\. 2\)/);
+  });
+
+  it('omits B citation if a single A clause spans multiple B pages', () => {
+    const result = compareNotices(
+      { text: 'Group 1 Lab Monday 10:00 Room 204.' },
+      { text: '[Page 1]\nGroup 1 Lab Monday 10:00;\n[Page 2]\nRoom 204.' }
+    );
+    assert.equal(result.mode, 'identical_notices');
+    assert.equal(result.items[0].evidenceB, undefined);
+    assert.match(result.items[0].rationale, /no single Notice B excerpt/);
+  });
+
+  it('does not assert identical notices on truncated clause collections', () => {
+    const common = Array.from({ length: 400 }, (_, i) => `Group ${i+1} Physics Lab.`).join('\n');
+    const result = compareNotices({ text: common + '\nNotice: absent from B.' }, { text: common + '\nNotice: absent from A.' });
+    assert.notEqual(result.mode, 'identical_notices');
+    assert.ok(result.warnings.length > 0);
+  });
+});
